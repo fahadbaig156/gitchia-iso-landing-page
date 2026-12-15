@@ -43,7 +43,7 @@ $err = fn(string $k): string => isset($formErrors[$k])
             <p>Get certified, build trust and grow your business with our professional ISO certification services.</p>
             <div class="hero-actions">
                 <a href="#inquiry" class="btn btn-hero">Start Your Journey <i class="fa-solid fa-arrow-right"></i></a>
-                <a href="https://www.youtube.com/watch?v=bsBbmhrQd8Y" class="btn btn-hero-outline" data-video="bsBbmhrQd8Y" aria-haspopup="dialog"><i class="fa-regular fa-circle-play"></i> Watch Video</a>
+                <a href="#why-certification" class="btn btn-hero-outline" data-play-video><i class="fa-regular fa-circle-play"></i> Watch Video</a>
             </div>
             <ul class="hero-stats">
                 <?php foreach ($heroStats as $s): ?>
@@ -183,6 +183,30 @@ $serviceCards = [
 $procIcons = ['fa-file-pen', 'fa-magnifying-glass', 'fa-file-signature', 'fa-file-invoice', 'fa-calendar-check', 'fa-clipboard-check',
               'fa-screwdriver-wrench', 'fa-scale-balanced', 'fa-certificate', 'fa-globe', 'fa-arrows-rotate', 'fa-award'];
 ?>
+<!-- ============ VIDEO: WHY CERTIFICATION ============ -->
+<section class="video-section" id="why-certification">
+    <div class="container vs-grid">
+        <div class="vs-copy reveal">
+            <span class="eyebrow vs-eyebrow">Watch &amp; Learn</span>
+            <h2>Why <span class="accent">Certification</span> Matters</h2>
+            <span class="about-rule" aria-hidden="true"></span>
+            <p class="vs-lead">A good product is not enough on its own. Without the right certifications, buyers hesitate, tenders slip away and export doors stay closed. See how Gitchia helps businesses earn trust and grow.</p>
+            <ul class="vs-points">
+                <li><span><i class="fa-solid fa-handshake" aria-hidden="true"></i></span>Win the trust of buyers and customers</li>
+                <li><span><i class="fa-solid fa-earth-asia" aria-hidden="true"></i></span>Enter export markets with recognised certificates</li>
+                <li><span><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span>Beat competitors and lead your market</li>
+            </ul>
+            <a href="#inquiry" class="btn btn-primary">Book a Free Strategy Call <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <div class="vs-media reveal">
+            <div class="vs-phone">
+                <video id="whyVideo" src="assets/video/gitchia-intro-en.mp4" poster="assets/img/video-poster.jpg" preload="none" playsinline width="720" height="1280" aria-label="Why certification matters – Gitchia Institute video"></video>
+                <button type="button" class="vs-play" id="whyPlay" aria-label="Play video"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
+            </div>
+        </div>
+    </div>
+</section>
+
 <section class="process-section" id="process">
     <div class="process-bg" aria-hidden="true"></div>
     <div class="container process">
@@ -322,13 +346,6 @@ $procIcons = ['fa-file-pen', 'fa-magnifying-glass', 'fa-file-signature', 'fa-fil
 
 </main>
 
-<!-- ============ VIDEO POPUP ============ -->
-<dialog class="video-modal" id="videoModal" aria-label="Gitchia Institute video">
-    <div class="vm-box">
-        <button type="button" class="vm-close" id="videoClose" aria-label="Close video"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-        <div class="vm-frame" id="videoFrame"></div>
-    </div>
-</dialog>
 
 <script src="assets/js/main.js"></script>
 </body>

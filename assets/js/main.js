@@ -62,7 +62,6 @@
         };
 
         window.addEventListener('wheel', e => {
-            if (root.classList.contains('modal-open')) { e.preventDefault(); return; }   // page stays still behind the video popup
             if (!enabled() || e.ctrlKey || e.defaultPrevented) return;
             let dy = e.deltaY;
             if (e.deltaMode === 1) dy *= 40; else if (e.deltaMode === 2) dy *= window.innerHeight;
@@ -97,32 +96,18 @@
         history.pushState(null, '', id);
     });
 
-    /* ---------- Video popup (Gitchia YouTube video, no redirect) ---------- */
-    const modal = $('#videoModal');
-    if (modal && typeof modal.showModal === 'function') {
-        const frame = $('#videoFrame');
-        let opener = null;
-        const close = () => modal.open && modal.close();
-        modal.addEventListener('close', () => {
-            frame.innerHTML = '';                               // removing the iframe stops the video
-            document.documentElement.classList.remove('modal-open');
-            opener?.focus();
+    /* ---------- "Why Certification" video: play button, pause when scrolled away ---------- */
+    const whyVideo = $('#whyVideo'), whyPlay = $('#whyPlay');
+    if (whyVideo && whyPlay) {
+        whyPlay.addEventListener('click', () => {
+            whyVideo.controls = true;
+            whyVideo.play().catch(() => {});
         });
-        $$('[data-video]').forEach(btn => btn.addEventListener('click', e => {
-            e.preventDefault();
-            opener = btn;
-            const iframe = document.createElement('iframe');
-            iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(btn.dataset.video)}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
-            iframe.title = 'Gitchia Institute of Global Certification video';
-            iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-            iframe.allowFullscreen = true;
-            frame.replaceChildren(iframe);                       // removing it on close stops the video
-            document.documentElement.classList.add('modal-open');
-            modal.showModal();
-            $('#videoClose').focus();
-        }));
-        $('#videoClose').addEventListener('click', close);
-        modal.addEventListener('click', e => { if (e.target === modal) close(); });   // click outside the video
+        whyVideo.addEventListener('play', () => whyPlay.classList.add('hidden'));
+        whyVideo.addEventListener('ended', () => { whyPlay.classList.remove('hidden'); whyVideo.controls = false; whyVideo.load(); });
+        new IntersectionObserver(([en]) => { if (!en.isIntersecting && !whyVideo.paused) whyVideo.pause(); }, { threshold: 0.25 }).observe(whyVideo);
+        // hero "Watch Video": glide down to the video and start it (the click allows sound)
+        $$('[data-play-video]').forEach(a => a.addEventListener('click', () => { whyVideo.controls = true; whyVideo.play().catch(() => {}); }));
     }
 
     /* ---------- Reveal on scroll ---------- */

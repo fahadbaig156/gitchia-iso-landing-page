@@ -41,5 +41,7 @@ desktop.ini
 .env
 config/config.local.php
 
-# Database dump (kept locally, not on GitHub)
-database/*.sql
+
+
+# Video files (kept locally, not on GitHub)
+assets/video/
