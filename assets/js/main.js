@@ -5,12 +5,6 @@
     const $ = (s, el = document) => el.querySelector(s);
     const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
-    /* ---------- Sticky header shadow ---------- */
-    const header = $('#header');
-    const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 10);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-
     /* ---------- Inertia smooth scrolling (mouse wheel + in-page links) ----------
        Runs on requestAnimationFrame, so it follows the display's refresh rate (60/120/144 Hz);
        easing is time-based so the feel is identical at every frame rate.
@@ -68,7 +62,7 @@
         };
 
         window.addEventListener('wheel', e => {
-            if (!enabled() || e.ctrlKey || e.defaultPrevented || document.querySelector('.nav.open')) return;
+            if (!enabled() || e.ctrlKey || e.defaultPrevented) return;
             let dy = e.deltaY;
             if (e.deltaMode === 1) dy *= 40; else if (e.deltaMode === 2) dy *= window.innerHeight;
             if (!dy || Math.abs(e.deltaX) > Math.abs(dy) || innerScroller(e.target, dy)) return;
@@ -98,47 +92,9 @@
         const el = document.getElementById(id.slice(1));
         if (!el) return;
         e.preventDefault();
-        smooth.scrollTo(el.getBoundingClientRect().top + window.scrollY - header.offsetHeight - 14);
+        smooth.scrollTo(el.getBoundingClientRect().top + window.scrollY);
         history.pushState(null, '', id);
     });
-
-    /* ---------- Mobile nav ---------- */
-    const nav = $('#nav');
-    const toggle = $('#navToggle');
-    const closeNav = () => {
-        nav.classList.remove('open');
-        toggle.classList.remove('open');
-        toggle.setAttribute('aria-expanded', 'false');
-    };
-    toggle.addEventListener('click', () => {
-        const open = nav.classList.toggle('open');
-        toggle.classList.toggle('open', open);
-        toggle.setAttribute('aria-expanded', String(open));
-    });
-    $$('.has-dropdown > a', nav).forEach(a => a.addEventListener('click', e => {
-        if (window.innerWidth <= 1080) {
-            e.preventDefault();
-            a.parentElement.classList.toggle('open');
-        }
-    }));
-    $$('a[href^="#"]', nav).forEach(a => a.addEventListener('click', () => {
-        if (!a.parentElement.classList.contains('has-dropdown')) closeNav();
-    }));
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeNav(); });
-
-    /* ---------- Active nav link on scroll ---------- */
-    const links = $$('.nav > ul > li > a');
-    const sections = links
-        .map(l => document.querySelector(l.getAttribute('href')))
-        .filter(Boolean);
-    const spy = new IntersectionObserver(entries => {
-        entries.forEach(en => {
-            if (en.isIntersecting) {
-                links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + en.target.id));
-            }
-        });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    sections.forEach(s => spy.observe(s));
 
     /* ---------- Reveal on scroll ---------- */
     const revealer = new IntersectionObserver((entries, obs) => {
@@ -169,55 +125,6 @@
     }, { threshold: 0.6 });
     $$('.counter').forEach(el => counter.observe(el));
 
-    /* ---------- Process toggle ---------- */
-    const fullProcess = $('#fullProcess');
-    const procBtn = $('#toggleProcess');
-    procBtn.addEventListener('click', () => {
-        const expanded = fullProcess.hidden;
-        fullProcess.hidden = !expanded;
-        procBtn.setAttribute('aria-expanded', String(expanded));
-        $('span', procBtn).textContent = expanded ? 'Hide Full Process' : 'View Full Process';
-        if (!expanded) $('#process').scrollIntoView({ behavior: 'smooth' });
-    });
-
-    /* ---------- Google reviews marquee: pause / play ---------- */
-    const rvMarquee = $('#rvMarquee');
-    const rvPause = $('#rvPause');
-    if (rvMarquee) {
-        // stop the marquee animation while it is off screen (saves CPU/GPU, keeps scrolling smooth)
-        new IntersectionObserver(([en]) => rvMarquee.classList.toggle('offscreen', !en.isIntersecting))
-            .observe(rvMarquee);
-    }
-    if (rvMarquee && rvPause) {
-        rvPause.addEventListener('click', () => {
-            const paused = rvMarquee.classList.toggle('paused');
-            rvPause.setAttribute('aria-pressed', String(paused));
-            $('i', rvPause).className = `fa-solid ${paused ? 'fa-play' : 'fa-pause'}`;
-            $('span', rvPause).textContent = paused ? 'Play reviews' : 'Pause reviews';
-        });
-    }
-
-    /* ---------- FAQ accordion ---------- */
-    $$('.acc-head').forEach(btn => btn.addEventListener('click', () => {
-        const item = btn.parentElement;
-        const body = btn.nextElementSibling;
-        const isOpen = item.classList.contains('open');
-        $$('.acc-item.open').forEach(i => {
-            i.classList.remove('open');
-            i.querySelector('.acc-head').setAttribute('aria-expanded', 'false');
-            i.querySelector('.acc-body').style.maxHeight = null;
-        });
-        if (!isOpen) {
-            item.classList.add('open');
-            btn.setAttribute('aria-expanded', 'true');
-            body.style.maxHeight = body.scrollHeight + 'px';
-        }
-    }));
-    const faqBtn = $('#toggleFaq');
-    faqBtn.addEventListener('click', () => {
-        const all = $('.accordion').classList.toggle('show-all');
-        $('span', faqBtn).textContent = all ? 'Show Fewer FAQs' : 'View All FAQs';
-    });
 
     /* ---------- Inquiry form: client validation + AJAX submit ---------- */
     const form = $('#inquiryForm');
