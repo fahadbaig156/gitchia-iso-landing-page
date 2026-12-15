@@ -1,0 +1,42 @@
+# ---- AI assistant skills, tooling & local config (not project source) ----
+.claude/
+.agents/
+.cursor/
+.windsurf/
+.kiro/
+.gemini/
+.codex/
+.github/copilot-instructions.md
+.github/prompts/
+.taste-skill/
+names.json
+share.jpg
+CLAUDE.md
+AGENTS.md
+GEMINI.md
+
+# ---- Dependencies / build tooling ----
+node_modules/
+vendor/
+package-lock.json
+
+# ---- Design explorations (not production source) ----
+previews/
+
+# ---- Test output, screenshots & logs ----
+shots/
+screenshots/
+test-results/
+playwright-report/
+*.log
+
+# ---- Editors / OS ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Local secrets ----
+.env
+config/config.local.php
