@@ -22,6 +22,11 @@ $pageTitle = 'Inquiry Details';
 $returnTo  = 'view.php?id=' . $inq['id'];
 $waNumber  = preg_replace('/\D/', '', (string) $inq['phone']);
 $subject   = 'Re: Your ' . ($inq['iso_standard'] ? $inq['iso_standard'] . ' ' : '') . 'inquiry – Gitchia Institute';
+$body      = "Dear {$inq['full_name']},\n\nThank you for contacting Gitchia Institute of Global Certification"
+           . ($inq['service_type'] ? " about our {$inq['service_type']} service" : '') . ".\n\n\n\nBest regards,\nGitchia Institute of Global Certification";
+// Opens a ready reply in Gmail in the browser (works without a desktop email app)
+$gmailUrl  = 'https://mail.google.com/mail/?' . http_build_query(['view' => 'cm', 'fs' => 1, 'to' => $inq['email'], 'su' => $subject, 'body' => $body], '', '&', PHP_QUERY_RFC3986);
+$mailtoUrl = 'mailto:' . $inq['email'] . '?subject=' . rawurlencode($subject) . '&body=' . rawurlencode($body);
 
 require __DIR__ . '/includes/header.php';
 ?>
@@ -72,7 +77,8 @@ require __DIR__ . '/includes/header.php';
 
         <h3 class="sub-title">Quick Actions</h3>
         <div class="quick-actions">
-            <a href="mailto:<?= e($inq['email']) ?>?subject=<?= rawurlencode($subject) ?>" class="btn btn-primary btn-block"><i class="fa-solid fa-envelope"></i> Reply by Email</a>
+            <a href="<?= e($gmailUrl) ?>" target="_blank" rel="noopener" class="btn btn-primary btn-block"><i class="fa-solid fa-envelope"></i> Reply by Email</a>
+            <a href="<?= e($mailtoUrl) ?>" class="mail-app-link"><i class="fa-regular fa-envelope-open"></i> Open in email app instead</a>
             <?php if ($waNumber): ?>
                 <a href="https://wa.me/<?= e($waNumber) ?>" target="_blank" rel="noopener" class="btn btn-whatsapp btn-block"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
             <?php endif; ?>
