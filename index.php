@@ -43,7 +43,7 @@ $err = fn(string $k): string => isset($formErrors[$k])
             <p>Get certified, build trust and grow your business with our professional ISO certification services.</p>
             <div class="hero-actions">
                 <a href="#inquiry" class="btn btn-hero">Start Your Journey <i class="fa-solid fa-arrow-right"></i></a>
-                <a href="https://www.youtube.com/@gitchia" target="_blank" rel="noopener" class="btn btn-hero-outline"><i class="fa-regular fa-circle-play"></i> Watch Video</a>
+                <a href="https://www.youtube.com/watch?v=bsBbmhrQd8Y" class="btn btn-hero-outline" data-video="bsBbmhrQd8Y" aria-haspopup="dialog"><i class="fa-regular fa-circle-play"></i> Watch Video</a>
             </div>
             <ul class="hero-stats">
                 <?php foreach ($heroStats as $s): ?>
@@ -270,9 +270,20 @@ $procIcons = ['fa-file-pen', 'fa-magnifying-glass', 'fa-file-signature', 'fa-fil
                         <input type="email" name="email" placeholder="Your Email *" aria-label="Your email" autocomplete="email" value="<?= $old('email') ?>" maxlength="150" required>
                         <?= $err('email') ?>
                     </div>
-                    <div class="field has-icon">
-                        <i class="fa-solid fa-phone" aria-hidden="true"></i>
-                        <input type="tel" name="phone" placeholder="Your Phone Number *" aria-label="Your phone number" autocomplete="tel" value="<?= $old('phone') ?>" maxlength="20" required>
+                    <?php $pc = $oldData['phone_country'] ?? 'PK'; if (!isset(PHONE_COUNTRIES[$pc])) $pc = 'PK'; ?>
+                    <div class="field phone-field">
+                        <div class="phone-row">
+                            <select name="phone_country" id="phoneCountry" class="phone-country" aria-label="Country">
+                                <?php foreach (PHONE_COUNTRIES as $code => [$cName, $dial, $min, $max]): ?>
+                                    <option value="<?= e($code) ?>" data-dial="<?= e($dial) ?>" data-min="<?= $min ?>" data-max="<?= $max ?>" data-name="<?= e($cName) ?>"<?= $pc === $code ? ' selected' : '' ?>><?= e($cName) ?> (+<?= e($dial) ?>)</option>
+                                <?php endforeach; ?>
+                            </select>
+                            <span class="phone-input">
+                                <span class="phone-dial" id="phoneDial" aria-hidden="true">+<?= e(PHONE_COUNTRIES[$pc][1]) ?></span>
+                                <input type="tel" name="phone" id="phoneInput" inputmode="numeric" placeholder="Your Phone Number *" aria-label="Your phone number" aria-describedby="phoneHint" autocomplete="tel-national" value="<?= $old('phone') ?>" maxlength="20" required>
+                            </span>
+                        </div>
+                        <small class="phone-hint" id="phoneHint"><?= e(PHONE_COUNTRIES[$pc][0]) ?>: <?= PHONE_COUNTRIES[$pc][2] === PHONE_COUNTRIES[$pc][3] ? PHONE_COUNTRIES[$pc][2] : PHONE_COUNTRIES[$pc][2] . '–' . PHONE_COUNTRIES[$pc][3] ?> digits</small>
                         <?= $err('phone') ?>
                     </div>
                     <div class="field has-icon">
@@ -310,6 +321,14 @@ $procIcons = ['fa-file-pen', 'fa-magnifying-glass', 'fa-file-signature', 'fa-fil
 </section>
 
 </main>
+
+<!-- ============ VIDEO POPUP ============ -->
+<dialog class="video-modal" id="videoModal" aria-label="Gitchia Institute video">
+    <div class="vm-box">
+        <button type="button" class="vm-close" id="videoClose" aria-label="Close video"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        <div class="vm-frame" id="videoFrame"></div>
+    </div>
+</dialog>
 
 <script src="assets/js/main.js"></script>
 </body>

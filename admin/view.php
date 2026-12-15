@@ -18,7 +18,7 @@ if (!$inq) {
     redirect('index.php');
 }
 
-$pageTitle = 'Inquiry #' . $inq['id'];
+$pageTitle = 'Inquiry Details';
 $returnTo  = 'view.php?id=' . $inq['id'];
 $waNumber  = preg_replace('/\D/', '', (string) $inq['phone']);
 $subject   = 'Re: Your ' . ($inq['iso_standard'] ? $inq['iso_standard'] . ' ' : '') . 'inquiry – Gitchia Institute';
@@ -42,12 +42,15 @@ require __DIR__ . '/includes/header.php';
             <dt>Email</dt><dd><a href="mailto:<?= e($inq['email']) ?>"><?= e($inq['email']) ?></a></dd>
             <dt>Phone</dt><dd><?= $inq['phone'] ? '<a href="tel:' . e($inq['phone']) . '">' . e($inq['phone']) . '</a>' : '—' ?></dd>
             <dt>City / Country</dt><dd><?= e($inq['city'] ?: '—') ?></dd>
-            <dt>ISO Standard</dt><dd><?= $inq['iso_standard'] ? '<span class="tag">' . e(ISO_OPTIONS[$inq['iso_standard']] ?? $inq['iso_standard']) . '</span>' : '—' ?></dd>
             <dt>Service</dt><dd><?= e($inq['service_type'] ?: '—') ?></dd>
-            <dt>Employees</dt><dd><?= e($inq['employees'] ?: '—') ?></dd>
             <dt>Submitted</dt><dd><?= e(date('d M Y, h:i A', strtotime($inq['created_at']))) ?></dd>
             <dt>Last Updated</dt><dd><?= e(date('d M Y, h:i A', strtotime($inq['updated_at']))) ?></dd>
-            <dt>IP Address</dt><dd><?= e($inq['ip_address'] ?: '—') ?></dd>
+            <?php
+                $ip = (string) ($inq['ip_address'] ?? '');
+                if ($ip === '::1') $ip = '127.0.0.1';
+                $isLocal = $ip !== '' && !filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
+            ?>
+            <dt>IP Address</dt><dd><?= $ip === '' ? '—' : e($ip) . ($isLocal ? ' <small class="muted">(local network / this computer)</small>' : '') ?></dd>
         </dl>
 
         <h3 class="sub-title">Message</h3>

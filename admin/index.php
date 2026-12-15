@@ -139,7 +139,7 @@ require __DIR__ . '/includes/header.php';
                     <th>#</th>
                     <th>Customer</th>
                     <th>Contact</th>
-                    <th>Standard / Service</th>
+                    <th>Service</th>
                     <th>Date</th>
                     <th>Status</th>
                     <th class="t-right">Actions</th>
@@ -149,9 +149,9 @@ require __DIR__ . '/includes/header.php';
             <?php if (!$inquiries): ?>
                 <tr><td colspan="7" class="empty"><i class="fa-regular fa-folder-open"></i><br>No inquiries found.</td></tr>
             <?php endif; ?>
-            <?php foreach ($inquiries as $row): ?>
+            <?php foreach ($inquiries as $i => $row): ?>
                 <tr>
-                    <td data-label="#"><?= (int) $row['id'] ?></td>
+                    <td data-label="#"><?= $offset + $i + 1 ?></td>
                     <td data-label="Customer">
                         <strong><?= e($row['full_name']) ?></strong>
                         <small><?= e($row['company_name']) ?></small>
@@ -160,10 +160,7 @@ require __DIR__ . '/includes/header.php';
                         <a href="mailto:<?= e($row['email']) ?>"><?= e($row['email']) ?></a>
                         <small><?= e($row['phone']) ?></small>
                     </td>
-                    <td data-label="Standard">
-                        <?php if ($row['iso_standard']): ?><span class="tag"><?= e($row['iso_standard']) ?></span><?php else: ?>—<?php endif; ?>
-                        <small><?= e($row['service_type'] ?? '') ?></small>
-                    </td>
+                    <td data-label="Service"><?= e($row['service_type'] ?: '—') ?></td>
                     <td data-label="Date">
                         <?= e(date('d M Y', strtotime($row['created_at']))) ?>
                         <small><?= e(date('h:i A', strtotime($row['created_at']))) ?></small>

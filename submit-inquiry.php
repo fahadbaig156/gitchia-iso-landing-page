@@ -74,7 +74,7 @@ try {
         ':service_type' => $orNull($data['service_type']),
         ':employees'    => $orNull($data['employees']),
         ':message'      => $orNull($data['message']),
-        ':ip'           => $_SERVER['REMOTE_ADDR'] ?? null,
+        ':ip'           => client_ip(),
     ]);
 } catch (PDOException $e) {
     error_log('Inquiry insert failed: ' . $e->getMessage());

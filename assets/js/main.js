@@ -62,6 +62,7 @@
         };
 
         window.addEventListener('wheel', e => {
+            if (root.classList.contains('modal-open')) { e.preventDefault(); return; }   // page stays still behind the video popup
             if (!enabled() || e.ctrlKey || e.defaultPrevented) return;
             let dy = e.deltaY;
             if (e.deltaMode === 1) dy *= 40; else if (e.deltaMode === 2) dy *= window.innerHeight;
@@ -95,6 +96,34 @@
         smooth.scrollTo(el.getBoundingClientRect().top + window.scrollY);
         history.pushState(null, '', id);
     });
+
+    /* ---------- Video popup (Gitchia YouTube video, no redirect) ---------- */
+    const modal = $('#videoModal');
+    if (modal && typeof modal.showModal === 'function') {
+        const frame = $('#videoFrame');
+        let opener = null;
+        const close = () => modal.open && modal.close();
+        modal.addEventListener('close', () => {
+            frame.innerHTML = '';                               // removing the iframe stops the video
+            document.documentElement.classList.remove('modal-open');
+            opener?.focus();
+        });
+        $$('[data-video]').forEach(btn => btn.addEventListener('click', e => {
+            e.preventDefault();
+            opener = btn;
+            const iframe = document.createElement('iframe');
+            iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(btn.dataset.video)}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+            iframe.title = 'Gitchia Institute of Global Certification video';
+            iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+            iframe.allowFullscreen = true;
+            frame.replaceChildren(iframe);                       // removing it on close stops the video
+            document.documentElement.classList.add('modal-open');
+            modal.showModal();
+            $('#videoClose').focus();
+        }));
+        $('#videoClose').addEventListener('click', close);
+        modal.addEventListener('click', e => { if (e.target === modal) close(); });   // click outside the video
+    }
 
     /* ---------- Reveal on scroll ---------- */
     const revealer = new IntersectionObserver((entries, obs) => {
@@ -131,14 +160,44 @@
     const alertBox = $('#formAlert');
     const submitBtn = $('#submitBtn');
 
+    // Phone country: dial code + digit count per country (same rules as the PHP side)
+    const countrySel = $('#phoneCountry');
+    const country = () => {
+        const o = countrySel.selectedOptions[0];
+        return { code: o.value, name: o.dataset.name, dial: o.dataset.dial, min: +o.dataset.min, max: +o.dataset.max };
+    };
+    const nationalDigits = (v, c) => {
+        const raw = v.trim();
+        let d = raw.replace(/\D/g, '');
+        const intl = raw.startsWith('+') || d.startsWith('00');
+        if (d.startsWith('00')) d = d.slice(2);
+        if (intl && d.startsWith(c.dial)) d = d.slice(c.dial.length);
+        if (c.code !== 'IT' && d.startsWith('0')) d = d.slice(1);
+        return d;
+    };
+    const syncCountry = () => {
+        const c = country();
+        $('#phoneDial').textContent = '+' + c.dial;
+        $('#phoneHint').textContent = `${c.name}: ${c.min === c.max ? c.min : c.min + '–' + c.max} digits`;
+    };
+
     const rules = {
         full_name: v => !v ? 'Full name is required.'
             : (v.length < 3 ? 'Name must be at least 3 characters.'
             : (!/^[\p{L}\s.'-]+$/u.test(v) ? 'Name may only contain letters, spaces, dots, apostrophes and hyphens.' : '')),
         email: v => !v ? 'Email address is required.'
             : (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? 'Please enter a valid email address.' : ''),
-        phone: v => !v ? 'Phone number is required.'
-            : (!/^\+?[0-9\s\-()]{7,20}$/.test(v) ? 'Please enter a valid phone number (7–20 digits).' : ''),
+        phone: v => {
+            const c = country();
+            if (!v) return 'Phone number is required.';
+            if (!/^\+?[0-9\s\-()]+$/.test(v)) return 'Phone number may only contain digits.';
+            const n = nationalDigits(v, c).length;
+            if (n < c.min || n > c.max) {
+                const need = c.min === c.max ? `${c.min} digits` : `${c.min}–${c.max} digits`;
+                return `${c.name} numbers must be ${need} after +${c.dial} (you entered ${n}).`;
+            }
+            return '';
+        },
         message: v => !v ? 'Message is required.'
             : (v.length < 10 ? 'Please write at least 10 characters.' : ''),
     };
@@ -167,6 +226,12 @@
         alertBox.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation'}"></i> `;
         alertBox.appendChild(document.createTextNode(msg));
     };
+
+    countrySel.addEventListener('change', () => {
+        syncCountry();
+        const v = form.elements.phone.value.trim();
+        if (v) setError('phone', rules.phone(v));
+    });
 
     // mark server-side errors (non-JS fallback) as invalid
     $$('.field-error', form).forEach(s => s.closest('.field').classList.add('invalid'));
@@ -206,6 +271,7 @@
             const data = await res.json();
             if (data.success) {
                 form.reset();
+                syncCountry();
                 $$('.field', form).forEach(f => f.classList.remove('invalid'));
                 showAlert('success', data.message);
             } else {

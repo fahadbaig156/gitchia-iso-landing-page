@@ -64,7 +64,6 @@ $process = [
 
 /* Hero stats strip */
 $heroStats = [
-    ['icon' => 'fa-trophy',          'value' => '20+',   'label' => 'Years of Excellence'],
     ['icon' => 'fa-globe',           'value' => '5000+', 'label' => 'Satisfied Clients'],
     ['icon' => 'fa-shield-halved',   'value' => '100%',  'label' => 'Trusted Certification'],
 ];
