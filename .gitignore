@@ -40,3 +40,6 @@ desktop.ini
 # ---- Local secrets ----
 .env
 config/config.local.php
+
+# Database dump (kept locally, not on GitHub)
+database/*.sql
